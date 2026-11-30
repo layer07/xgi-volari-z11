@@ -18,7 +18,7 @@ The t5325's board out of its case, on the bench, 2026-11-19.
 
 ## screens/
 
-Taken on 2026-11-19 with the current driver, on Linux 7.4-rc2.
+Taken on 2026-11-19 with the driver as it was that day, on Linux 7.4-rc2.
 
 | File | What it shows |
 |---|---|
