@@ -16,17 +16,20 @@ with a picture on my thin client, so I did.
 Literally. One machine. Mine. An HP t5325 (Marvell Kirkwood, ARMv5) on
 kernel v7.4-rc2.
 
-| What | State |
-|---|---|
-| Linux console | ✅ |
-| X.org (modesetting) | ✅ |
-| Weston (pixman) | ✅ |
-| XRGB8888 and RGB565 | ✅ |
-| Modes up to 1920x1200 | ✅ |
-| [Panic screen](devlog/screens/panic-screen.jpg) | ✅ |
-| Cursor plane | ❌ |
-| Acceleration | ❌ |
-| x86 | **IT COMPILES.** That's the whole claim. |
+| What | State | Click and check |
+|---|---|---|
+| Linux console | ✅ | [the console, with the chip and the driver in it](devlog/screens/console-kernel-chip-driver.jpg) |
+| X.org (modesetting) | ✅ | [desktop](devlog/screens/xorg-desktop.jpg) |
+| Weston (pixman) | ✅ | [desktop](devlog/screens/weston-desktop.jpg) |
+| XRGB8888 and RGB565 | ✅ | [XRGB8888](devlog/screens/bars-1920x1080-xr24.jpg) · [RGB565](devlog/screens/bars-1920x1080-rg16.jpg) |
+| Modes up to 1920x1200 | ✅ | [640x480](devlog/screens/bars-640x480-xr24.jpg) · [1024x768](devlog/screens/bars-1024x768-xr24.jpg) · [1280x720](devlog/screens/bars-1280x720-rg16.jpg) · [1280x1024](devlog/screens/pattern-1280x1024.jpg) · [1600x1200](devlog/screens/pattern-1600x1200.jpg) · [1920x1200](devlog/screens/pattern-1920x1200.jpg) |
+| Panic screen | ✅ | [the crash, on purpose](devlog/screens/panic-screen.jpg) |
+| Cursor plane | ❌ | |
+| Acceleration | ❌ | |
+| x86 | **IT COMPILES.** That's the whole claim. | No picture. No machine. |
+
+The pictures come from an HDMI capture card on the box's DVI output. It
+always hands out a 1920x1080 frame, so every other mode shows up scaled.
 
 ## Upstream
 
