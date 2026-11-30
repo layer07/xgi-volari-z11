@@ -33,8 +33,8 @@ always hands out a 1920x1080 frame, so every other mode shows up scaled.
 
 ## Upstream
 
-The driver is on its way into the kernel. The review happens on
-dri-devel: <link to the posting>
+The driver is going upstream. The review happens on dri-devel, and the
+link goes here the moment the series is posted.
 
 `driver/` is the code as posted, plus a makefile that builds it against
 your distro's kernel headers, so you can try it without applying mail to
