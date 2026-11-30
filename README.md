@@ -1,94 +1,86 @@
 # xgi-volari-z11
 
-A Linux DRM driver for the XGI Volari Z11 (PCI ID `18ca:0027`), and
-everything I needed to write it.
+A Linux DRM driver for the XGI Volari Z11 (PCI ID `18ca:0027`).
 
-The Z11 is a little PCIe VGA chip. It's the only video out on the HP
-t5325 thin client, and some server boards have it as onboard VGA. Linux
-hasn't had a driver for it since staging/xgifb was dropped back in v5.1.
-I wanted my box to boot a current kernel and have video on it, so I
-wrote one.
+The Z11 is a small PCIe VGA chip. It's the only video output on the HP
+t5325 thin client, and some server boards carry it as onboard VGA. Linux
+threw out its last driver for it, staging/xgifb, in v5.1. That was 2019.
+Nobody wrote another one. I wanted a current kernel with a picture on my
+thin client, so I did.
 
 ![Colour bars at 1920x1080](devlog/screens/bars-1920x1080-xr24.jpg)
 
-## What this repo is
+## Status
 
-The driver is going upstream, and the review happens on dri-devel:
-<link to the posting>
+It runs on one machine: my t5325 (Marvell Kirkwood, ARMv5), kernel
+v7.4-rc2. Console, X.org and Weston. XRGB8888 and RGB565, up to
+1920x1200. No cursor plane, no acceleration.
 
-This repo is the out-of-tree side of it: the tools, the tests and the
-logs, none of which fit in a patch. `driver/` has the code as posted, so
-you can build it without digging through a mailing list. Once it's
-merged, take it from the kernel, not from here.
+x86 is build-tested only. It compiles. That's the whole claim.
 
-## Where things are
+## Upstream
 
-- `driver/` is the driver.
-- `tools/` is what I poked the chip with. `z11` reads and writes its
-  registers from user space, and there are scripts that take the chip
-  from reset to a picture with no driver loaded. The rest probes modes,
-  the PLL and the video memory, or sets the box up.
-- `tools/boxtests/` are the tests that run on the box: IGT, unbind while
-  something still holds the device, module reload in a loop.
-- The changelog is at the bottom of this page: what changed and when,
-  from no driver at all to today.
-- `devlog/` is the proof. Screens in `devlog/screens/`, serial logs in
-  `devlog/uart/`, register dumps in `devlog/registers/`. HP's U-Boot has
-  ASCII art, and yes, it's in there.
+The driver is on its way into the kernel, and the review happens on
+dri-devel: <link to the posting>
 
-The tools are bench notes. I wrote them in a hurry, and my addresses and
-paths are still in them.
+`driver/` is the code as posted, plus a makefile that builds it against
+your distro's kernel headers, so you can try it without applying mail to
+a tree. Once it's merged, take it from the kernel and forget this
+folder.
 
-## Where it stands
+Patches go to the list. A pull request here edits a copy that a script
+overwrites.
 
-Works on my t5325 (Marvell Kirkwood, ARMv5), Kernel @ v7.4-rc2: console,
-X.org and Weston, XRGB8888 and RGB565, up to 1920x1200. No cursor plane,
-no acceleration.
+## What's in here
 
-That's one box. x86 is build-tested only.
+- `driver/` is the driver. `driver/README.md` says how to build it.
+- `devlog/` is the evidence: screens in `devlog/screens/`, serial logs
+  in `devlog/uart/`, register dumps in `devlog/registers/`. HP's U-Boot
+  has ASCII art, and yes, it's in there.
+- The changelog is at the bottom of this page. Fourteen versions in
+  thirteen days, starting from a black screen.
+- The tools I poked the chip with aren't here yet. They still have my
+  network in them.
 
 ## The box
 
-I never wrote the t5325's flash. A script stops HP's U-Boot on the
-serial port, loads the kernel into RAM over TFTP and boots it, and
-Debian runs from a USB stick. Pull the plug and it's HP's Linux again.
+I never wrote the t5325's flash. A script catches HP's U-Boot on the
+serial port, loads a kernel into RAM over TFTP and boots it. Debian
+lives on a USB stick. Pull the plug and the box is HP's Linux 2.6.22
+again, as if nothing happened.
 
-That wasn't politeness. My unit has boot ROM 1.11, which doesn't answer
-kwboot, so a bad flash write means a SPI programmer.
+That isn't respect for the firmware. My unit has boot ROM 1.11, which
+doesn't answer kwboot, so one bad flash write turns the box into a job
+for a SPI programmer.
 
 ## Help wanted
 
-One box is all I have, so:
+I own one Z11. That's the test lab.
 
-- You've got a Z11 on something else, a server board maybe? Tell me if
-  it lights up.
-- You've got a Z7 or a Z9? xgifb drove those too. I don't have either,
-  so they aren't in the ID table.
-- You've got a databook for the Z11? AFAIK there's none out there. The
-  register fields come from xgifb, from XGI's X.org driver and from a
-  databook of the Z9M.
+- You have a Z11 on something else, a server board maybe? Load the
+  driver and tell me what the screen does.
+- You have a Z7 or a Z9? xgifb drove those too. I have neither, so
+  they're not in the ID table. I don't list chips I can't plug in.
+- You have a databook for the Z11? As far as I know none ever got out.
+  The register names come from xgifb, from XGI's X.org driver and from a
+  databook for the Z9M, which is a different chip.
 
-Open an issue here for any of that. Patches to the driver itself go to
-the list, same as mine.
+Open an issue for any of these.
 
 ## License
 
-The driver is GPL-2.0-only, like the kernel it's going into.
+GPL-2.0-only, same as the kernel.
 
 ## Changelog
 
-What changed in the driver, version by version. Newest on top.
+Newest on top. Click a version to open it.
 
-The version numbers are this repo's own. The kernel never sees them: in
-the log the driver calls itself `xgi 1.0.0`, which is its DRM version
-and doesn't move.
+The version numbers are this repo's. The driver itself says `xgi 1.0.0`
+in the kernel log and always will.
 
-None of this was tagged while it happened. The driver lived as one
-commit that got folded over and over, so this list was put together
-afterwards from the bench diary. The dates are the days it ran on the
-box. "Tested" means on my HP t5325 unless it says something else.
-
-Click a version to open it.
+There was never a tag. The driver was one commit, amended until it
+worked, and this list was dug out of the bench diary afterwards. The
+dates are the days the code ran. "Tested" means on my t5325.
 
 <details open>
 <summary><b>0.6.1</b> · 2026-11-28 · Comments only.</summary>
