@@ -1,0 +1,17 @@
+These files are a copy of drivers/gpu/drm/xgi in a Linux tree.
+They are written by a script. Changes made here get lost.
+
+commit  ace49c1b14bc8791437a6388adb3c40d010f5ca9
+title   drm/xgi: Add driver for the XGI Volari Z11
+date    2026-11-28
+base    v7.4-rc2
+version 0.6.1 in CHANGELOG.md
+file    Kconfig
+file    Makefile
+file    xgi_ddc.c
+file    xgi_drv.c
+file    xgi_drv.h
+file    xgi_hw.c
+file    xgi_mode.c
+file    xgi_post.c
+file    xgi_reg.h

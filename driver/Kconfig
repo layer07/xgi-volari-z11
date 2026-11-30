@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-2.0-only
+config DRM_XGI
+	tristate "XGI Volari Z11"
+	depends on DRM && PCI && MMU
+	select DRM_CLIENT_SELECTION
+	select DRM_GEM_SHMEM_HELPER
+	select DRM_KMS_HELPER
+	select I2C
+	select I2C_ALGOBIT
+	help
+	  Choose this option for the XGI Volari Z11 (XG27), a 2D graphics
+	  chip found in thin clients such as the HP t5325 and as onboard
+	  graphics of servers. The driver initializes the chip by itself,
+	  so it also works on boards whose firmware leaves the chip alone.
+
+	  If M is selected the module will be called xgi.

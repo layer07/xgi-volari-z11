@@ -1,0 +1,294 @@
+# Changelog
+
+What changed in the driver, version by version. Newest on top.
+
+The version numbers are this repo's own. The kernel never sees them: in
+the log the driver calls itself `xgi 1.0.0`, which is its DRM version
+and doesn't move.
+
+None of this was tagged while it happened. The driver lived as one
+commit that got folded over and over, so this list was put together
+afterwards from the bench diary. The dates are the days it ran on the
+box. "Tested" means on my HP t5325 unless it says something else.
+
+## 0.6.1 (2026-11-28)
+
+Comments only.
+
+- The driver had four times as many comment blocks per line as ast. All
+  57 multi-line comments are gone: most shrank to one line next to the
+  code they explain, the file headers and the ones that retold a
+  function went away. 2620 lines became 2323.
+- What stays in one line each is what nobody can look up: where a value
+  comes from (XGI's driver, xgifb, the Z9M databook), and what I
+  measured on the box.
+- No code changed. With the comments stripped, every file is the same
+  as before, word for word.
+
+## 0.6.0 (2026-11-27)
+
+Servers: a picture with nothing on DDC.
+
+- The connector now always reports a display. On a server board the
+  picture can go to a BMC, and nothing answers on DDC there. Until now
+  the driver reported what DDC said, so such a board would have lost its
+  console the moment the driver took over.
+- Without an EDID the driver offers the standard modes and prefers
+  1024x768. When a monitor shows up or goes away, user space gets a
+  hotplug event and probes again. This is how ast, mgag200 and hibmc do
+  it.
+- The price on a thin client: boot with no cable and the console is
+  1024x768, and stays that size when a monitor is plugged in later.
+- Tested without pulling the cable, with a test build that makes the DDC
+  probe fail. Old driver: no console, no signal. New driver: a console
+  at 1024x768. X.org got the monitor's modes 14 s after DDC answered
+  again.
+- On x86 without PAT the video memory gets an MTRR for write-combining.
+  Never run: I have no x86 board with this chip.
+- IGT 2.6: 259 pass, 233 skip, 80 fail, no kernel warning. One timing
+  test failed once and passed ten times in a row when run alone. Lockdep
+  and kmemleak stayed silent, also while DDC came and went.
+- Not tested: the cable pulled for real, a real server board, a
+  big-endian kernel (the colours would be wrong there).
+
+## 0.5.0 (2026-11-20)
+
+Take over a chip that firmware brought up.
+
+- Found by reading the whole driver next to its own commit message:
+  `SR20` bit 7 opens the video memory BAR, and only the cold bring-up
+  wrote it. On a chip that firmware had already set up, the driver
+  bound, reported 64 MiB and drew into nothing. Reproduced on the t5325
+  by clearing the bit by hand before the bind.
+- Fixed: on such a chip the driver keeps the DRAM setup and writes
+  every other register its own bring-up writes, then starts with the
+  output off. Same thing at resume. xgifb never hit this, because it ran
+  its whole bring-up at every probe.
+- Tested, to get close to a firmware chip: the reset values put back
+  into the non-memory registers of a running chip, and the values HP's
+  own system leaves there. Picture both ways.
+- Tested for the first time: resume after the chip lost all its state
+  (a bus reset under the bound driver, then a suspend cycle), resume
+  when the bring-up fails, and a host bridge with no PCI I/O window.
+- IGT 2.6: 261 pass, 233 skip, 78 fail, no kernel warning. The one
+  result that moved against 0.4.0 is a test that flips with the stale
+  cache lines of 0.3.0.
+- Not tested: a real PC BIOS. I don't have the board.
+- Seven registers keep whatever firmware left in bits nobody has a name
+  for. Writing all ones into them froze the box solid, so they stay
+  alone.
+
+## 0.4.0 (2026-11-18)
+
+A third review round, and boards the driver keeps its hands off.
+
+- Doesn't bind on a board with an LVDS panel. It can't drive the panel,
+  and binding took firmware's picture off the only screen. The probe
+  looks before it takes the chip over.
+- The probe asks the chip whether it answers on the MMIO copy of its
+  ports before the firmware framebuffer goes away.
+- Fixed from review: an enabled CRTC whose plane is completely off the
+  screen is refused. The sync pulse has to end 4 characters before the
+  line total. The memory size is read again after a resume and capped at
+  64 MiB. The bring-up ends with the output off. The widest framebuffer
+  is 4064 pixels, not 4096. The DDC lines are released before the bus
+  registers. The PLL search can't land above 165 MHz.
+- Fixed: resume takes the driver's lock around the chip init, and the
+  LVDS check also works on a chip left in monochrome addressing.
+- sparse ran for the first time and found one truncating cast.
+- Comments and commit message rewritten in plain English. The object
+  code is identical before and after.
+- IGT 2.6: 260 pass, 233 skip, 79 fail, no kernel warning. Lockdep and
+  kmemleak quiet.
+
+## 0.3.0 (2026-11-17)
+
+Tests, lifetimes, and no more I/O ports.
+
+- The registers go through the MMIO BAR now. The chip decodes VGA ports
+  0x3c0 to 0x3df at BAR1 + 0xb000 as well. That's in no document. It
+  showed when every register was read through both BARs and compared.
+  The driver needs no PCI I/O space any more, and nothing outside
+  `drivers/gpu/drm`.
+- Every callback that touches the chip sits inside `drm_dev_enter()`.
+  Remove stops the polling, unplugs, shuts down, and then switches the
+  output off itself.
+- The DDC bus goes away with the driver binding, not with the last open
+  file.
+- A flip to a framebuffer of another format or pitch redraws all of the
+  video memory. Dumb buffers get a pitch the plane accepts.
+- The DRM panic screen works in both formats
+  (`devlog/screens/panic-screen.jpg`).
+- IGT 2.6, cross-built for ARMv5 because Debian has none for armel:
+  261 pass, 233 skip, 78 fail. The failures want an ARGB framebuffer or
+  a cursor plane, or a flip in every frame, which a full-screen copy at
+  1920x1080 can't do on this CPU.
+- A run of 2 h 45 min under lockdep and kmemleak: nothing from the
+  driver.
+- Found, and not the driver's: stale cache lines on the screen. This
+  CPU has a VIVT data cache. The kernel reads the shadow buffer through
+  its own mapping and still holds lines from the last time, while the
+  client has drawn through another mapping since. 86 % of updates are
+  stale when a write repeats the place, 0 of 24000 with the kernel's
+  lines dropped before the copy. IGT `fbdev@eof` fails for the same
+  reason with none of the driver's code in between. Not worked around
+  in the driver.
+- Found: a real suspend can't be had on this board with mainline.
+  Nothing can wake it.
+- Split off: the patch that offers a 1360-wide mode to 1366x768 panels.
+
+## 0.2.0 (2026-11-16)
+
+Four review rounds, a real distro, two desktops.
+
+- Review round 1, 27 findings, 8 of them bugs. Among them: the BARs are
+  mapped before the DRM device is allocated, so teardown runs in the
+  right order. The pitch limit is 16256 bytes, because the line-width
+  register has 8 bits. A failed memory sizing no longer leaves a size
+  behind. Display modes have lower bounds.
+- Fixed: an out-of-bounds write. A plane that hung over the edge of the
+  screen made the damage copy start below the video memory. Reproduced
+  with one row of overhang, which faults at once and corrupts nothing.
+- Fixed: polling is stopped before the unplug, so no hot-plug event goes
+  out on a card that's already gone.
+- Fixed: a gamma table of the wrong size, set while the CRTC is off, is
+  refused. Resume carries on even when the chip init fails.
+- Framebuffers can be larger than the mode, for panning. The mode limit
+  of 1920x1200 is a separate check.
+- The bring-up lost the writes that do nothing on this board. The 28
+  register indexes in its tables got names.
+- Debian 13 boots from a USB stick. X.org (modesetting) and Weston
+  (pixman) run on the driver (`devlog/screens/xorg-desktop.jpg`,
+  `weston-desktop.jpg`). Weston needed the kernel's alignment fixup:
+  Debian's armel libdrm reads the flip event with an unaligned load.
+
+## 0.1.3 (2026-11-16)
+
+Power states, the analog output, hot-plug.
+
+- Display off means digital port off, screen off, sync off and the DAC
+  in power saving. Checked on a real monitor: screen off alone leaves it
+  awake on a black picture, the sync bits in `SR1F` put it to sleep.
+- The analog output works next to the digital one with no extra setup.
+  EDID reads through a DVI-I to VGA adapter.
+- Fixed: hot-plug. A silent DDC bus now means "disconnected". It used to
+  mean "unknown", and the poll ignored that. Tested by pulling the cable
+  on both outputs.
+- A 1366x768 panel gets no native mode: the chip counts in characters of
+  8 pixels.
+- Suspend and resume of the devices works.
+
+## 0.1.2 (2026-11-16)
+
+The pixel clock and the timings, measured.
+
+- New tool: `z11 fps` counts vsync pulses and gives the real frame rate
+  to about 1 ppm. The capture card can't do that. It showed a clean
+  picture from a synthesizer that was unlocked and drifting.
+- The synthesizer locks with its VCO anywhere from 25 to 501 MHz. Above
+  about 510 MHz it runs away, and then it stays dead with a valid
+  setting too, until the x2 divider bit has been set once. The driver
+  keeps the VCO between 100 and 400 MHz.
+- The PLL search is never further off than XGI's own clock table.
+- Adjusted mode: sync and total are rounded to characters and the pixel
+  clock is scaled with them, so the frame rate holds. All 19 modes of
+  the capture card's EDID land within 0.1 % of their rate.
+- Panning: the plane's source position is honoured.
+
+## 0.1.1 (2026-11-16)
+
+No magic numbers.
+
+- Every register and field the driver touches has a name. The register
+  names come from XGI's databook of the Z9M, a chip of the generation
+  before. It has names and no bit fields.
+- The DDR2 command registers were worked out on the chip, one address
+  bit at a time. XGI's start-up sequence for the memory isn't the JEDEC
+  one. It stays as XGI wrote it.
+- The bring-up was rewritten around that: memory geometry as rows and
+  columns, the memory clock from numerator and denominator, tables for
+  the rest.
+- New safety net: the driver's register code runs on the host against a
+  model of the chip and prints every access. A refactor has to print the
+  same trace.
+- Fixed a build failure waiting to happen (`FIELD_PREP()` with a value
+  that didn't fit).
+
+## 0.1.0 (2026-11-16)
+
+The module runs. Linux console on the Z11 through DRM
+(`devlog/history/first-drm-console-1024x768.jpg`).
+
+- Probe on a cold chip: 64 MiB, EDID, a console at 1920x1080. modetest
+  in XRGB8888 and RGB565, gamma
+  (`devlog/history/gamma-inverted.jpg`), blank and unblank, module
+  unload and reload.
+- Fixed: DDC. The register reads the level on the wire, not what was
+  written, so the driver remembers what it wrote.
+- Fixed: every CEA mode was rejected. Only the visible width has to be a
+  multiple of 8.
+- Found, and not the driver's: the Marvell PCIe host driver has mapped
+  I/O ports 0x1000 too low since v5.17. The driver needed a one-line fix
+  there until 0.3.0.
+- A full-screen flip is a copy of the whole frame into video memory:
+  15 Hz at 1920x1080 XRGB8888, 30 Hz in RGB565, 60 Hz at 640x480.
+
+## 0.0.3 (2026-11-16)
+
+The driver's register code on the real chip.
+
+- The Ethernet link was down that night, so no kernel could be loaded.
+  A harness compiled the driver's register files, unmodified, into a
+  user-space program, and it went to the box over the serial console.
+- The cold bring-up works, 5 of 5.
+- The board has 64 MiB of video memory. HP's system never set up more
+  than 16.
+- Nine modes from 640x480 to 1920x1200 show a picture.
+- Fixed: line compare. Modes taller than 1024 lines started the picture
+  over at line 1024 (`devlog/history/line-compare-1600x1200-before.jpg`
+  and `-after.jpg`).
+- RGB565 works. The chip widens it to 8 bits before the lookup table,
+  so one table serves both formats.
+
+## 0.0.2 (2026-11-15)
+
+The first driver, written and never run.
+
+- Built like ast and bochs: GEM SHMEM buffers, a shadow plane with
+  damage copies, vblank from a timer because the chip has no interrupt,
+  a 256-entry gamma table, a scan-out buffer for the panic screen.
+- No mode tables. XGI's drivers pick register sets from tables. This
+  one computes them from the display mode. Checked against HP's
+  register dumps: 28 of 28 registers match at 1024x768.
+- The pixel clock formula, found: it reproduces 83 of the 89 entries in
+  XGI's clock table.
+- The DDC bus is two bits in `SR11`, not the GPIO pair. Tested with the
+  capture card's EDID.
+- The cold bring-up only runs when firmware hasn't done it.
+
+## 0.0.1 (2026-11-15)
+
+First light, from user space.
+
+- `z11`: a small ARMv5 program with no libc that pokes the VGA ports
+  and the video memory through `/dev/mem`.
+- Colour bars at 1024x768 under Linux 7.3.3 with no vendor code
+  running. It took the PCI enable, a cold bring-up transcribed from
+  xgifb's `XGIInitNew()`, the mode registers, two bits in `CRB4` that
+  switch the DVI port on, and a linear palette.
+- Learned on the way: the video memory holds nothing until a mode is
+  set. The DVI transmitter needs no I2C.
+
+## 0.0.0 (2026-11-15)
+
+No driver.
+
+- The box as bought: HP ThinPro on Linux 2.6.22 with xgifb built in,
+  showing 1024x768 (`devlog/uart/01-hp-uboot-starts-thinpro.txt`).
+- Mainline has had no driver for `18ca:0027` since staging/xgifb left in
+  v5.1. Linux 7.3.3 boots on the box from RAM and everything works but
+  the screen, which stays black.
+- Done before anything else: a full backup of the flash and the SSD, a
+  serial console on the board's header, and register dumps of HP's
+  working state in three modes.
+- The chip has no interrupt and no option ROM.

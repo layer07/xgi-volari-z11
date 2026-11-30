@@ -1,0 +1,9 @@
+# Out-of-tree build products
+*.o
+*.ko
+*.mod
+*.mod.c
+.*.cmd
+Module.symvers
+modules.order
+.tmp_versions/
