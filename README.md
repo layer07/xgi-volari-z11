@@ -22,7 +22,7 @@ kernel v7.4-rc2.
 | X.org (modesetting) | ✅ |
 | Weston (pixman) | ✅ |
 | XRGB8888 and RGB565 | ✅ |
-| Every mode up to 1920x1200 | ✅ |
+| Modes up to 1920x1200 | ✅ |
 | [Panic screen](devlog/screens/panic-screen.jpg) | ✅ |
 | Cursor plane | ❌ |
 | Acceleration | ❌ |
