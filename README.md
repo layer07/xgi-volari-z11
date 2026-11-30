@@ -1,26 +1,36 @@
 # xgi-volari-z11
 
-A Linux DRM driver for the XGI Volari Z11 (PCI ID `18ca:0027`).
+**A Linux DRM driver for the XGI Volari Z11** (PCI ID `18ca:0027`).
 
 The Z11 is a small PCIe VGA chip. It's the only video output on the HP
-t5325 thin client, and some server boards carry it as onboard VGA. Linux
-threw out its last driver for it, staging/xgifb, in v5.1. That was 2019.
-Nobody wrote another one. I wanted a current kernel with a picture on my
-thin client, so I did.
+t5325 thin client, and some server boards carry it as onboard VGA.
+
+Linux threw out its last driver for it, staging/xgifb, in v5.1.
+**THAT WAS 2019.** Nobody wrote another one. I wanted a current kernel
+with a picture on my thin client, so I did.
 
 ![Colour bars at 1920x1080](devlog/screens/bars-1920x1080-xr24.jpg)
 
-## Status
+## Status: IT RUNS ON MY MACHINE
 
-It runs on one machine: my t5325 (Marvell Kirkwood, ARMv5), kernel
-v7.4-rc2. Console, X.org and Weston. XRGB8888 and RGB565, up to
-1920x1200. No cursor plane, no acceleration.
+Literally. One machine. Mine. An HP t5325 (Marvell Kirkwood, ARMv5) on
+kernel v7.4-rc2.
 
-x86 is build-tested only. It compiles. That's the whole claim.
+| What | State |
+|---|---|
+| Linux console | ✅ |
+| X.org (modesetting) | ✅ |
+| Weston (pixman) | ✅ |
+| XRGB8888 and RGB565 | ✅ |
+| Every mode up to 1920x1200 | ✅ |
+| [Panic screen](devlog/screens/panic-screen.jpg) | ✅ |
+| Cursor plane | ❌ |
+| Acceleration | ❌ |
+| x86 | **IT COMPILES.** That's the whole claim. |
 
 ## Upstream
 
-The driver is on its way into the kernel, and the review happens on
+The driver is on its way into the kernel. The review happens on
 dri-devel: <link to the posting>
 
 `driver/` is the code as posted, plus a makefile that builds it against
@@ -28,42 +38,44 @@ your distro's kernel headers, so you can try it without applying mail to
 a tree. Once it's merged, take it from the kernel and forget this
 folder.
 
-Patches go to the list. A pull request here edits a copy that a script
-overwrites.
+> **NO PULL REQUESTS AGAINST `driver/`.**
+> A script overwrites that folder. Your patch would live until the next
+> export. Send it to the list, same as mine.
 
 ## What's in here
 
-- `driver/` is the driver. `driver/README.md` says how to build it.
-- `devlog/` is the evidence: screens in `devlog/screens/`, serial logs
-  in `devlog/uart/`, register dumps in `devlog/registers/`. HP's U-Boot
-  has ASCII art, and yes, it's in there.
-- The changelog is at the bottom of this page. Fourteen versions in
-  thirteen days, starting from a black screen.
-- The tools I poked the chip with aren't here yet. They still have my
-  network in them.
+| Where | What |
+|---|---|
+| [`driver/`](driver/) | The driver, and a [README](driver/README.md) on building it. |
+| [`devlog/screens/`](devlog/screens/) | Photos of a screen showing things. This is the evidence. |
+| [`devlog/uart/`](devlog/uart/) | Serial logs. HP's U-Boot has ASCII art, and **YES, IT'S IN THERE.** |
+| [`devlog/registers/`](devlog/registers/) | Register dumps, for people who read those for fun. |
+| [Changelog](#changelog) | Bottom of this page. |
+| The tools | Not here yet. They still have my network in them. |
 
 ## The box
 
-I never wrote the t5325's flash. A script catches HP's U-Boot on the
-serial port, loads a kernel into RAM over TFTP and boots it. Debian
-lives on a USB stick. Pull the plug and the box is HP's Linux 2.6.22
-again, as if nothing happened.
+**I NEVER WROTE THE FLASH.**
 
-That isn't respect for the firmware. My unit has boot ROM 1.11, which
-doesn't answer kwboot, so one bad flash write turns the box into a job
-for a SPI programmer.
+A script catches HP's U-Boot on the serial port, loads a kernel into RAM
+over TFTP and boots it. Debian lives on a USB stick. Pull the plug and
+the box is HP's Linux 2.6.22 again, as if nothing happened.
+
+That isn't respect for the firmware. **IT'S FEAR.** My unit has boot ROM
+1.11, which doesn't answer kwboot, so one bad flash write turns the box
+into a job for a SPI programmer.
 
 ## Help wanted
 
-I own one Z11. That's the test lab.
+**TEST LAB INVENTORY: 1 (ONE) Z11.**
 
-- You have a Z11 on something else, a server board maybe? Load the
-  driver and tell me what the screen does.
-- You have a Z7 or a Z9? xgifb drove those too. I have neither, so
+- **You have a Z11 on something else**, a server board maybe? Load the
+  driver and tell me what the screen does. Black is also an answer.
+- **You have a Z7 or a Z9?** xgifb drove those too. I have neither, so
   they're not in the ID table. I don't list chips I can't plug in.
-- You have a databook for the Z11? As far as I know none ever got out.
-  The register names come from xgifb, from XGI's X.org driver and from a
-  databook for the Z9M, which is a different chip.
+- **You have a databook for the Z11?** As far as I know none ever got
+  out. The register names come from xgifb, from XGI's X.org driver and
+  from a databook for the Z9M, which is **A DIFFERENT CHIP.**
 
 Open an issue for any of these.
 
@@ -73,14 +85,16 @@ GPL-2.0-only, same as the kernel.
 
 ## Changelog
 
-Newest on top. Click a version to open it.
+**FOURTEEN VERSIONS. THIRTEEN DAYS. ZERO TAGS.**
+
+The driver was one commit, amended until it worked. This list was dug
+out of the bench diary afterwards. The dates are the days the code ran.
+"Tested" means on my t5325, see [Status](#status-it-runs-on-my-machine).
 
 The version numbers are this repo's. The driver itself says `xgi 1.0.0`
 in the kernel log and always will.
 
-There was never a tag. The driver was one commit, amended until it
-worked, and this list was dug out of the bench diary afterwards. The
-dates are the days the code ran. "Tested" means on my t5325.
+Newest on top. Click a version to open it.
 
 <details open>
 <summary><b>0.6.1</b> · 2026-11-28 · Comments only.</summary>
