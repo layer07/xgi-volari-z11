@@ -88,9 +88,10 @@ commit that got folded over and over, so this list was put together
 afterwards from the bench diary. The dates are the days it ran on the
 box. "Tested" means on my HP t5325 unless it says something else.
 
-### 0.6.1 (2026-11-28)
+Click a version to open it.
 
-Comments only.
+<details open>
+<summary><b>0.6.1</b> · 2026-11-28 · Comments only.</summary>
 
 - The driver had four times as many comment blocks per line as ast. All
   57 multi-line comments are gone: most shrank to one line next to the
@@ -102,9 +103,10 @@ Comments only.
 - No code changed. With the comments stripped, every file is the same
   as before, word for word.
 
-### 0.6.0 (2026-11-27)
+</details>
 
-Servers: a picture with nothing on DDC.
+<details>
+<summary><b>0.6.0</b> · 2026-11-27 · Servers: a picture with nothing on DDC.</summary>
 
 - The connector now always reports a display. On a server board the
   picture can go to a BMC, and nothing answers on DDC there. Until now
@@ -128,9 +130,10 @@ Servers: a picture with nothing on DDC.
 - Not tested: the cable pulled for real, a real server board, a
   big-endian kernel (the colours would be wrong there).
 
-### 0.5.0 (2026-11-20)
+</details>
 
-Take over a chip that firmware brought up.
+<details>
+<summary><b>0.5.0</b> · 2026-11-20 · Take over a chip that firmware brought up.</summary>
 
 - Found by reading the whole driver next to its own commit message:
   `SR20` bit 7 opens the video memory BAR, and only the cold bring-up
@@ -155,9 +158,10 @@ Take over a chip that firmware brought up.
   for. Writing all ones into them froze the box solid, so they stay
   alone.
 
-### 0.4.0 (2026-11-18)
+</details>
 
-A third review round, and boards the driver keeps its hands off.
+<details>
+<summary><b>0.4.0</b> · 2026-11-18 · A third review round, and boards the driver keeps its hands off.</summary>
 
 - Doesn't bind on a board with an LVDS panel. It can't drive the panel,
   and binding took firmware's picture off the only screen. The probe
@@ -178,9 +182,10 @@ A third review round, and boards the driver keeps its hands off.
 - IGT 2.6: 260 pass, 233 skip, 79 fail, no kernel warning. Lockdep and
   kmemleak quiet.
 
-### 0.3.0 (2026-11-17)
+</details>
 
-Tests, lifetimes, and no more I/O ports.
+<details>
+<summary><b>0.3.0</b> · 2026-11-17 · Tests, lifetimes, and no more I/O ports.</summary>
 
 - The registers go through the MMIO BAR now. The chip decodes VGA ports
   0x3c0 to 0x3df at BAR1 + 0xb000 as well. That's in no document. It
@@ -195,7 +200,7 @@ Tests, lifetimes, and no more I/O ports.
 - A flip to a framebuffer of another format or pitch redraws all of the
   video memory. Dumb buffers get a pitch the plane accepts.
 - The DRM panic screen works in both formats
-  (`devlog/screens/panic-screen.jpg`).
+  ([`devlog/screens/panic-screen.jpg`](devlog/screens/panic-screen.jpg)).
 - IGT 2.6, cross-built for ARMv5 because Debian has none for armel:
   261 pass, 233 skip, 78 fail. The failures want an ARGB framebuffer or
   a cursor plane, or a flip in every frame, which a full-screen copy at
@@ -214,9 +219,10 @@ Tests, lifetimes, and no more I/O ports.
   Nothing can wake it.
 - Split off: the patch that offers a 1360-wide mode to 1366x768 panels.
 
-### 0.2.0 (2026-11-16)
+</details>
 
-Four review rounds, a real distro, two desktops.
+<details>
+<summary><b>0.2.0</b> · 2026-11-16 · Four review rounds, a real distro, two desktops.</summary>
 
 - Review round 1, 27 findings, 8 of them bugs. Among them: the BARs are
   mapped before the DRM device is allocated, so teardown runs in the
@@ -235,13 +241,14 @@ Four review rounds, a real distro, two desktops.
 - The bring-up lost the writes that do nothing on this board. The 28
   register indexes in its tables got names.
 - Debian 13 boots from a USB stick. X.org (modesetting) and Weston
-  (pixman) run on the driver (`devlog/screens/xorg-desktop.jpg`,
-  `weston-desktop.jpg`). Weston needed the kernel's alignment fixup:
+  (pixman) run on the driver ([`devlog/screens/xorg-desktop.jpg`](devlog/screens/xorg-desktop.jpg),
+  [`weston-desktop.jpg`](devlog/screens/weston-desktop.jpg)). Weston needed the kernel's alignment fixup:
   Debian's armel libdrm reads the flip event with an unaligned load.
 
-### 0.1.3 (2026-11-16)
+</details>
 
-Power states, the analog output, hot-plug.
+<details>
+<summary><b>0.1.3</b> · 2026-11-16 · Power states, the analog output, hot-plug.</summary>
 
 - Display off means digital port off, screen off, sync off and the DAC
   in power saving. Checked on a real monitor: screen off alone leaves it
@@ -255,9 +262,10 @@ Power states, the analog output, hot-plug.
   8 pixels.
 - Suspend and resume of the devices works.
 
-### 0.1.2 (2026-11-16)
+</details>
 
-The pixel clock and the timings, measured.
+<details>
+<summary><b>0.1.2</b> · 2026-11-16 · The pixel clock and the timings, measured.</summary>
 
 - New tool: `z11 fps` counts vsync pulses and gives the real frame rate
   to about 1 ppm. The capture card can't do that. It showed a clean
@@ -272,9 +280,10 @@ The pixel clock and the timings, measured.
   the capture card's EDID land within 0.1 % of their rate.
 - Panning: the plane's source position is honoured.
 
-### 0.1.1 (2026-11-16)
+</details>
 
-No magic numbers.
+<details>
+<summary><b>0.1.1</b> · 2026-11-16 · No magic numbers.</summary>
 
 - Every register and field the driver touches has a name. The register
   names come from XGI's databook of the Z9M, a chip of the generation
@@ -291,14 +300,16 @@ No magic numbers.
 - Fixed a build failure waiting to happen (`FIELD_PREP()` with a value
   that didn't fit).
 
-### 0.1.0 (2026-11-16)
+</details>
 
-The module runs. Linux console on the Z11 through DRM
-(`devlog/history/first-drm-console-1024x768.jpg`).
+<details>
+<summary><b>0.1.0</b> · 2026-11-16 · The module runs. Linux console on the Z11 through DRM.</summary>
+
+![The first console through DRM, 1024x768](devlog/history/first-drm-console-1024x768.jpg)
 
 - Probe on a cold chip: 64 MiB, EDID, a console at 1920x1080. modetest
   in XRGB8888 and RGB565, gamma
-  (`devlog/history/gamma-inverted.jpg`), blank and unblank, module
+  ([`devlog/history/gamma-inverted.jpg`](devlog/history/gamma-inverted.jpg)), blank and unblank, module
   unload and reload.
 - Fixed: DDC. The register reads the level on the wire, not what was
   written, so the driver remembers what it wrote.
@@ -310,9 +321,10 @@ The module runs. Linux console on the Z11 through DRM
 - A full-screen flip is a copy of the whole frame into video memory:
   15 Hz at 1920x1080 XRGB8888, 30 Hz in RGB565, 60 Hz at 640x480.
 
-### 0.0.3 (2026-11-16)
+</details>
 
-The driver's register code on the real chip.
+<details>
+<summary><b>0.0.3</b> · 2026-11-16 · The driver's register code on the real chip.</summary>
 
 - The Ethernet link was down that night, so no kernel could be loaded.
   A harness compiled the driver's register files, unmodified, into a
@@ -322,14 +334,15 @@ The driver's register code on the real chip.
   than 16.
 - Nine modes from 640x480 to 1920x1200 show a picture.
 - Fixed: line compare. Modes taller than 1024 lines started the picture
-  over at line 1024 (`devlog/history/line-compare-1600x1200-before.jpg`
-  and `-after.jpg`).
+  over at line 1024 ([`devlog/history/line-compare-1600x1200-before.jpg`](devlog/history/line-compare-1600x1200-before.jpg)
+  and [`-after.jpg`](devlog/history/line-compare-1600x1200-after.jpg)).
 - RGB565 works. The chip widens it to 8 bits before the lookup table,
   so one table serves both formats.
 
-### 0.0.2 (2026-11-15)
+</details>
 
-The first driver, written and never run.
+<details>
+<summary><b>0.0.2</b> · 2026-11-15 · The first driver, written and never run.</summary>
 
 - Built like ast and bochs: GEM SHMEM buffers, a shadow plane with
   damage copies, vblank from a timer because the chip has no interrupt,
@@ -343,9 +356,10 @@ The first driver, written and never run.
   capture card's EDID.
 - The cold bring-up only runs when firmware hasn't done it.
 
-### 0.0.1 (2026-11-15)
+</details>
 
-First light, from user space.
+<details>
+<summary><b>0.0.1</b> · 2026-11-15 · First light, from user space.</summary>
 
 - `z11`: a small ARMv5 program with no libc that pokes the VGA ports
   and the video memory through `/dev/mem`.
@@ -356,12 +370,13 @@ First light, from user space.
 - Learned on the way: the video memory holds nothing until a mode is
   set. The DVI transmitter needs no I2C.
 
-### 0.0.0 (2026-11-15)
+</details>
 
-No driver.
+<details>
+<summary><b>0.0.0</b> · 2026-11-15 · No driver.</summary>
 
 - The box as bought: HP ThinPro on Linux 2.6.22 with xgifb built in,
-  showing 1024x768 (`devlog/uart/01-hp-uboot-starts-thinpro.txt`).
+  showing 1024x768 ([`devlog/uart/01-hp-uboot-starts-thinpro.txt`](devlog/uart/01-hp-uboot-starts-thinpro.txt)).
 - Mainline has had no driver for `18ca:0027` since staging/xgifb left in
   v5.1. Linux 7.3.3 boots on the box from RAM and everything works but
   the screen, which stays black.
@@ -369,3 +384,5 @@ No driver.
   serial console on the board's header, and register dumps of HP's
   working state in three modes.
 - The chip has no interrupt and no option ROM.
+
+</details>
