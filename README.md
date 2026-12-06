@@ -88,7 +88,7 @@ GPL-2.0-only, same as the kernel.
 
 ## Changelog
 
-**FOURTEEN VERSIONS. THIRTEEN DAYS. ZERO TAGS.**
+**FIFTEEN VERSIONS. TWENTY-ONE DAYS. ZERO TAGS.**
 
 The driver was one commit, amended until it worked. This list was dug
 out of the bench diary afterwards. The dates are the days the code ran.
@@ -100,6 +100,23 @@ in the kernel log and always will.
 Newest on top. Click a version to open it.
 
 <details open>
+<summary><b>0.6.2</b> · 2026-12-06 · Two lines in the bring-up.</summary>
+
+- Before it writes its own values, the bring-up zeroes the sequencer
+  registers SR06 to SR1F. SR11 is in that range and holds the two DDC
+  lines, so both got pulled low for a moment. xgifb did the same. The
+  loop skips SR11 now.
+- The memory size test writes markers into the video memory and reads
+  them back. The mapping is write-combining, so there's a `wmb()`
+  between the two now: the writes have left the CPU before the first
+  read. On the t5325's ARM this compiles to nothing, on x86 it's one
+  `sfence`.
+- Tested: bring-up from reset, five unload and load cycles, resume
+  after a bus reset. Same 64 MiB, same EDID, same picture.
+
+</details>
+
+<details>
 <summary><b>0.6.1</b> · 2026-11-28 · Comments only.</summary>
 
 - The driver had four times as many comment blocks per line as ast. All

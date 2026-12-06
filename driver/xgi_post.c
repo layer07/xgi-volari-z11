@@ -10,6 +10,8 @@
 #include <linux/sizes.h>
 #include <linux/types.h>
 
+#include <asm/barrier.h>
+
 #include <drm/drm_fourcc.h>
 #include <drm/drm_modes.h>
 #include <drm/drm_print.h>
@@ -197,6 +199,9 @@ static void xgi_post_set_default_regs(struct xgi_device *xgi, bool keep_dram)
 	for (i = XGI_SR06; i <= XGI_SR1F; i++) {
 		if (keep_dram && i >= XGI_SR13 && i <= XGI_SR1C)
 			continue;
+		/* A 0 in SR11 would pull both DDC lines low. */
+		if (i == XGI_SR11)
+			continue;
 		xgi_sr_write(xgi, i, 0x00);
 	}
 	for (i = XGI_SR21; i <= XGI_SR27; i++)
@@ -345,6 +350,8 @@ static bool xgi_post_test_dram(void __iomem *vram, resource_size_t size)
 	for (i = 5; i <= last; i++)
 		writel(BIT(i), vram + BIT(i));
 
+	/* The mapping is write-combining, so the writes may still be in the CPU. */
+	wmb();
 	fsleep(500);
 
 	if (readl(vram))
