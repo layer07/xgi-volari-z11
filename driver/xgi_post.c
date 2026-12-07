@@ -2,6 +2,7 @@
 
 #include <linux/array_size.h>
 #include <linux/bitfield.h>
+#include <linux/bitops.h>
 #include <linux/bits.h>
 #include <linux/delay.h>
 #include <linux/errno.h>
@@ -218,12 +219,12 @@ static void xgi_post_set_default_regs(struct xgi_device *xgi, bool keep_dram)
 	xgi_post_write_regs(xgi, xgi_post_default_regs, ARRAY_SIZE(xgi_post_default_regs));
 }
 
-/* Sets @val for each of the four signal groups. XGI's driver reads back after each write. */
+/* Sets @val for each signal group. XGI's driver reads back after each write. */
 static void xgi_post_set_dram_groups(struct xgi_device *xgi, u8 index, u8 select_mask, u8 val)
 {
 	unsigned int i;
 
-	for (i = 0; i < 4; i++) {
+	for (i = 0; i <= select_mask >> __ffs(select_mask); i++) {
 		xgi_cr_write(xgi, index, field_prep(select_mask, i) | val);
 		xgi_cr_read(xgi, index);
 	}
@@ -313,6 +314,7 @@ static void xgi_post_set_dram_regs(struct xgi_device *xgi)
 
 	xgi_post_write_regs(xgi, xgi_post_dram_regs_1, ARRAY_SIZE(xgi_post_dram_regs_1));
 
+	/* XGI's code writes all groups. xgifb wrote four of each since its commit 0141bb2ed95d. */
 	xgi_post_set_dram_groups(xgi, XGI_CR6B, XGI_CR6B_SELECT_MASK,
 				 FIELD_PREP_CONST(XGI_CR6B_DELAY_MASK, 2));
 	xgi_post_set_dram_groups(xgi, XGI_CR6E, XGI_CR6E_SELECT_MASK, 0);

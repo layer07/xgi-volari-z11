@@ -230,13 +230,13 @@
 #define XGI_CR6A			0x6a
 #define XGI_CR6B			0x6b	/* DQS fine delay */
 #define XGI_CR6B_DELAY_MASK		GENMASK(3, 2)
-#define XGI_CR6B_SELECT_MASK		GENMASK(5, 4)
+#define XGI_CR6B_SELECT_MASK		GENMASK(7, 4)
 #define XGI_CR6D			0x6d
 #define XGI_CR6E			0x6e	/* DQM fine delay */
 #define XGI_CR6E_CHANNEL_MASK		GENMASK(1, 0)	/* selects what CR6F addresses */
-#define XGI_CR6E_SELECT_MASK		GENMASK(5, 4)
+#define XGI_CR6E_SELECT_MASK		GENMASK(7, 4)
 #define XGI_CR6F			0x6f
-#define XGI_CR6F_SELECT_MASK		GENMASK(4, 3)
+#define XGI_CR6F_SELECT_MASK		GENMASK(7, 3)
 #define XGI_CR79			0x79
 #define XGI_CR7C			0x7c
 #define XGI_CR80			0x80

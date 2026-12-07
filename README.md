@@ -88,7 +88,7 @@ GPL-2.0-only, same as the kernel.
 
 ## Changelog
 
-**FIFTEEN VERSIONS. TWENTY-ONE DAYS. ZERO TAGS.**
+**SIXTEEN VERSIONS. TWENTY-TWO DAYS. ZERO TAGS.**
 
 The driver was one commit, amended until it worked. This list was dug
 out of the bench diary afterwards. The dates are the days the code ran.
@@ -100,6 +100,30 @@ in the kernel log and always will.
 Newest on top. Click a version to open it.
 
 <details open>
+<summary><b>0.6.3</b> · 2026-12-07 · The memory delays xgifb lost.</summary>
+
+- The bring-up sets a fine delay for the memory's strobe and data
+  lines, group by group, in CR6B, CR6E and CR6F. XGI's code wrote 16
+  groups in CR6B and in CR6E, and 32 per channel in CR6F. xgifb wrote 4
+  of each since a cleanup in 2013 (commit `0141bb2ed95d`): it moved
+  the loop into a helper and lost the counter that ran across the
+  calls. This driver was written from xgifb and had the same 4. It
+  writes all of them now.
+- Found by comparing with the XGI driver in the 2009 kernel that HP
+  shipped on the t5325. After HP's bring-up the three registers read
+  `f8`, `f3` and `f8`. After ours they read `38`, `33` and `18`. Now
+  they read the same.
+- There was no symptom on my box before the change and there is none
+  after it. It's in because it's what the vendor's code did.
+- Tested: bring-up from reset, the memory test, five unload and load
+  cycles. Same 64 MiB, same EDID, same picture. IGT: 259 pass, 233
+  skip, 80 fail. Against the last run, two fbdev tests swapped places
+  and one flip test that sits on a timing threshold failed. Run alone
+  it passes ten times out of ten.
+
+</details>
+
+<details>
 <summary><b>0.6.2</b> · 2026-12-06 · Two lines in the bring-up.</summary>
 
 - Before it writes its own values, the bring-up zeroes the sequencer
