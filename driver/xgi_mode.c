@@ -111,7 +111,6 @@ static void xgi_primary_plane_helper_atomic_update(struct drm_plane *plane,
 	struct drm_rect damage, src_clip;
 	int idx;
 
-	/* The video memory is unmapped once the device is gone. */
 	if (!drm_dev_enter(plane->dev, &idx))
 		return;
 

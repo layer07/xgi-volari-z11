@@ -28,7 +28,7 @@ struct xgi_reg_value {
 #define XGI_SR(index, val)	{ VGA_SEQ_I, index, val }
 #define XGI_CR(index, val)	{ VGA_CRT_IC, index, val }
 
-/* VESA DMT 640x480 @ 60 Hz. The DRAM only responds once a mode is set. */
+/* VESA DMT 640x480 @ 60 Hz */
 static const struct drm_display_mode xgi_post_mode = {
 	DRM_MODE("640x480", DRM_MODE_TYPE_DRIVER, 25175, 640, 656,
 		 752, 800, 0, 480, 490, 492, 525, 0,
@@ -241,7 +241,6 @@ static void xgi_post_step_dram_reg(struct xgi_device *xgi, u8 index, u8 val)
 	xgi_cr_write(xgi, index, val);
 }
 
-/* Puts @val for the mode register @reg on the address lines of the memory */
 static void xgi_post_set_ddr2_address(struct xgi_device *xgi, unsigned int reg, unsigned int val)
 {
 	xgi_sr_write(xgi, XGI_SR18, FIELD_GET(GENMASK(7, 0), val));

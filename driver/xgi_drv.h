@@ -48,7 +48,6 @@ struct i2c_adapter;
 /* The size of the memory BAR on the HP t5325. XGI's driver has geometries for more. */
 #define XGI_VRAM_SIZE_MAX	SZ_64M
 
-/* Settings of the synthesizer for a pixel clock, and the clock they produce */
 struct xgi_pll {
 	u8 sr2b;
 	u8 sr2c;

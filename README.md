@@ -102,8 +102,12 @@ Newest on top. Click a version to open it.
 <details open>
 <summary><b>0.6.4</b> · 2026-12-07 · Comments only, again.</summary>
 
-- Six comments said what the name beside them already says, like "the
-  reference crystal" behind `XGI_PLL_REF_HZ`. They're gone.
+- Eleven comments said what the name beside them already says, like
+  "the reference crystal" behind `XGI_PLL_REF_HZ`. They're gone.
+- So are 20 register names in `xgi_reg.h`, where the fields under the
+  register say the same: nobody needs "DDC" behind a register whose
+  two bits are `DDC_CLOCK` and `DDC_DATA`. The names that are the only
+  thing known about a register stay.
 - `xgi_reg.h` had the same note behind seven values. One line says it
   once now.
 - Eight comments said "it", "this" or "here" before saying what. They

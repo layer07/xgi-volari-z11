@@ -231,7 +231,6 @@ static int xgi_pm_resume(struct device *dev)
 	struct xgi_device *xgi = to_xgi_device(drm);
 	int hw_ret, ret;
 
-	/* The chip lost its state if it was without power. */
 	mutex_lock(&xgi->modeset_lock);
 	hw_ret = xgi_hw_init(xgi);
 	mutex_unlock(&xgi->modeset_lock);

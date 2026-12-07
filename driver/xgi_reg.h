@@ -46,12 +46,12 @@
 /* A _DEFAULT is the value that XGI's drivers write, unless its line says otherwise. */
 
 /* Sequencer registers. The names in the comments are from XGI's databook of the Volari Z9M. */
-#define XGI_SR05			0x05	/* extended password/identification */
+#define XGI_SR05			0x05
 #define XGI_SR05_UNLOCK			0x86
 #define XGI_SR05_LOCKED			0x21	/* read back while locked */
 #define XGI_SR05_UNLOCKED		0xa1	/* read back while unlocked */
 
-#define XGI_SR06			0x06	/* extended graphics mode */
+#define XGI_SR06			0x06
 #define XGI_SR06_ENHANCED		BIT(1)
 #define XGI_SR06_DEPTH_MASK		GENMASK(4, 2)
 #define XGI_SR06_DEPTH_16		FIELD_PREP_CONST(XGI_SR06_DEPTH_MASK, 2)
@@ -60,57 +60,57 @@
 #define XGI_SR06_FP_DITHER		BIT(6)
 #define XGI_SR06_FP_SINGLE_24		BIT(7)	/* clear: 2x 12 bit, DDR */
 
-#define XGI_SR07			0x07	/* RAMDAC control */
+#define XGI_SR07			0x07
 #define XGI_SR07_DAC_SPEED_MASK		GENMASK(1, 0)	/* 0: fastest, sharpest */
 #define XGI_SR07_GAMMA			BIT(2)	/* pixels pass the 8-bit LUT */
 #define XGI_SR07_DAC_POWER_SAVING	BIT(5)	/* no analog picture if set */
 #define XGI_SR07_DEFAULT		0x18
 
 /* Scan-out FIFO thresholds. With automatic detection on, SR08 reads what the chip picked. */
-#define XGI_SR08			0x08	/* CRT threshold I */
+#define XGI_SR08			0x08
 #define XGI_SR08_THRESHOLD_DEFAULT	0x34
-#define XGI_SR09			0x09	/* CRT threshold II */
+#define XGI_SR09			0x09
 #define XGI_SR09_THRESHOLD_MASK		GENMASK(5, 0)
 #define XGI_SR09_THRESHOLD_DEFAULT	0x30
 #define XGI_SR09_FP_18BIT		BIT(6)
 #define XGI_SR09_FP_ENABLE		BIT(7)
 
-#define XGI_SR0A			0x0a	/* extended vertical overflow */
+#define XGI_SR0A			0x0a
 #define XGI_SR0A_VT_10			BIT(0)
 #define XGI_SR0A_VDE_10			BIT(1)
 #define XGI_SR0A_VBS_10			BIT(2)
 #define XGI_SR0A_VRS_10			BIT(3)
 #define XGI_SR0A_VBE_8			BIT(4)
 #define XGI_SR0A_VRE_4			BIT(5)
-#define XGI_SR0B			0x0b	/* extended horizontal overflow I */
+#define XGI_SR0B			0x0b
 #define XGI_SR0B_HT_9_8			GENMASK(1, 0)
 #define XGI_SR0B_HDE_9_8		GENMASK(3, 2)
 #define XGI_SR0B_HBS_9_8		GENMASK(5, 4)
 #define XGI_SR0B_HRS_9_8		GENMASK(7, 6)
-#define XGI_SR0C			0x0c	/* extended horizontal overflow II */
+#define XGI_SR0C			0x0c
 #define XGI_SR0C_HBE_7_6		GENMASK(1, 0)
 #define XGI_SR0C_HRE_5			BIT(2)
 #define XGI_SR0D			0x0d	/* extended CRT starting address */
-#define XGI_SR0E			0x0e	/* extended CRT pitch */
+#define XGI_SR0E			0x0e
 #define XGI_SR0E_PITCH_11_8		GENMASK(3, 0)
 #define XGI_SR0E_SKEW_MASK		GENMASK(7, 5)	/* shifts the analog picture */
 #define XGI_SR0E_SKEW_DEFAULT		3
-#define XGI_SR0F			0x0f	/* CRT misc. control */
+#define XGI_SR0F			0x0f
 #define XGI_SR0F_LINE_COMPARE_OFF	BIT(3)
 #define XGI_SR0F_BIT6			BIT(6)	/* XGI's drivers clear it */
 #define XGI_SR10			0x10	/* display line width, in 64 bytes, plus one */
-#define XGI_SR11			0x11	/* DDC */
+#define XGI_SR11			0x11
 #define XGI_SR11_DDC_CLOCK		BIT(0)
 #define XGI_SR11_DDC_DATA		BIT(1)
 
 /* SR13 as XGI's values fit it: row address bits in 3:2, column address bits in 6:4 */
-#define XGI_SR13			0x13	/* DRAM configuration setting */
+#define XGI_SR13			0x13
 #define XGI_SR13_BIT0			BIT(0)	/* set in all of XGI's values */
 #define XGI_SR13_ROWS_MASK		GENMASK(3, 2)	/* minus 11 */
 #define XGI_SR13_COLUMNS_MASK		GENMASK(6, 4)	/* minus 6 */
 #define XGI_SR13_DUAL_RANK		BIT(7)
 #define XGI_SR13_GEOMETRY_MASK		GENMASK(6, 0)	/* all but the rank */
-#define XGI_SR14			0x14	/* DRAM sizing */
+#define XGI_SR14			0x14
 #define XGI_SR14_BUS_16BIT		BIT(0)	/* one channel, 16 data lines */
 #define XGI_SR14_SIZE_MASK		GENMASK(7, 4)	/* log2(megabytes) */
 #define XGI_SR15			0x15	/* DRAM state machine control */
@@ -126,7 +126,7 @@
 #define XGI_SR19_ADDRESS_12_8		GENMASK(4, 0)
 #define XGI_SR19_BANK_MASK		GENMASK(7, 6)
 #define XGI_SR1A			0x1a	/* DRAM clock delay compensation I */
-#define XGI_SR1B			0x1b	/* DRAM refresh control */
+#define XGI_SR1B			0x1b
 #define XGI_SR1B_OFF			0x00
 #define XGI_SR1B_RUN			0x03	/* value of XGI's drivers */
 #define XGI_SR1B_START			0x04	/* during the start-up of the memory */
@@ -134,7 +134,7 @@
 #define XGI_SR1C			0x1c	/* DRAM I/O pads setting II */
 #define XGI_SR1E			0x1e	/* module enable */
 #define XGI_SR1E_FP_BLANK_NEG		BIT(0)
-#define XGI_SR1F			0x1f	/* power management */
+#define XGI_SR1F			0x1f
 #define XGI_SR1F_DPMS_STANDBY		BIT(6)
 #define XGI_SR1F_DPMS_SUSPEND		BIT(7)
 #define XGI_SR1F_DPMS_OFF		(XGI_SR1F_DPMS_SUSPEND | XGI_SR1F_DPMS_STANDBY)
@@ -163,7 +163,7 @@
 #define XGI_CLK1_NUMERATOR_MASK		GENMASK(6, 0)	/* minus one */
 #define XGI_CLK1_DIVIDER_X2		BIT(7)
 #define XGI_CLK2_DENOMINATOR_MASK	GENMASK(4, 0)	/* minus one */
-#define XGI_CLK2_POST_SCALER_MASK	GENMASK(6, 5)	/* minus one */
+#define XGI_CLK2_POST_SCALER_MASK	GENMASK(6, 5)
 #define XGI_CLK2_POST_SCALER(n)		FIELD_PREP_CONST(XGI_CLK2_POST_SCALER_MASK, (n) - 1)
 #define XGI_CLK2_POST_SCALER_X2		BIT(7)
 #define XGI_CLK3_DEFAULT		0x01	/* reset value, kept by XGI's drivers */
@@ -176,9 +176,9 @@
 #define XGI_SR30			0x30
 #define XGI_SR30_BITS_4_2		GENMASK(4, 2)	/* XGI's drivers clear them */
 #define XGI_SR30_FP_HSYNC_NEG		BIT(5)
-#define XGI_SR31			0x31	/* extended clock generator misc. */
+#define XGI_SR31			0x31
 #define XGI_SR31_DCLK_SOURCE_MASK	GENMASK(5, 4)	/* 0: the synthesizer */
-#define XGI_SR32			0x32	/* extended clock source selection */
+#define XGI_SR32			0x32
 #define XGI_SR32_2_PIXEL_MODE		BIT(2)	/* no picture if set */
 #define XGI_SR32_DCLK_200MHZ		BIT(3)	/* pixel clocks from 200 MHz */
 #define XGI_SR33			0x33
@@ -190,7 +190,7 @@
 #define XGI_SR3B			0x3b	/* bonding option read back */
 #define XGI_SR3B_MAA11			BIT(3)	/* straps on two memory address pins: */
 #define XGI_SR3B_MAA15			BIT(7)	/* exactly one set means DDR memory */
-#define XGI_SR3D			0x3d	/* testing enabling */
+#define XGI_SR3D			0x3d
 #define XGI_SR3D_AUTO_THRESHOLD		BIT(0)
 #define XGI_SR3F			0x3f
 #define XGI_SR3F_VRE_5_0		GENMASK(7, 2)
@@ -278,7 +278,7 @@
 #define XGI_CRC4			0xc4
 #define XGI_CRC5			0xc5
 #define XGI_CRCF			0xcf
-#define XGI_CRB4			0xb4	/* digital output control */
+#define XGI_CRB4			0xb4
 #define XGI_CRB4_BIT1			BIT(1)	/* XGI sets it together with bit 2 */
 #define XGI_CRB4_FP_POWER		BIT(2)	/* no picture on the digital port if clear */
 #define XGI_CRB4_DVO_ENABLE		(XGI_CRB4_FP_POWER | XGI_CRB4_BIT1)

@@ -1,7 +1,7 @@
 These files are a copy of drivers/gpu/drm/xgi in a Linux tree.
 They are written by a script. Changes made here get lost.
 
-commit  5d08c77574f901a407b39cf6e015e2c9893f47fc
+commit  8b958d8f00f950bc828812fa3480d1e73a651580
 title   drm/xgi: Add driver for the XGI Volari Z11
 date    2026-12-07
 base    v7.4-rc2

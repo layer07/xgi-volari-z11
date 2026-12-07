@@ -126,7 +126,6 @@ static void xgi_hw_set_std_regs(struct xgi_device *xgi)
 	xgi_sr_write(xgi, VGA_SEQ_MEMORY_MODE,
 		     VGA_SR04_EXT_MEM | VGA_SR04_SEQ_MODE | VGA_SR04_CHN_4M);
 
-	/* Attribute controller: identity palette, graphics mode */
 	for (i = 0; i <= VGA_ATC_COLOR_PAGE; i++) {
 		u8 val = 0x00;
 
