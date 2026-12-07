@@ -19,7 +19,6 @@
 
 #include "xgi_drv.h"
 
-/* A value for a sequencer or a CRT controller register */
 struct xgi_reg_value {
 	u16 port;
 	u8 index;
@@ -139,7 +138,6 @@ static const struct xgi_reg_value xgi_post_dram_regs_4[] = {
 	XGI_CR(XGI_CR9A, 0x02),
 };
 
-/* The straps on SR3B tell DDR from DDR2 memory. */
 static bool xgi_post_has_ddr2(struct xgi_device *xgi)
 {
 	u8 straps = xgi_sr_read(xgi, XGI_SR3B) & (XGI_SR3B_MAA15 | XGI_SR3B_MAA11);
@@ -165,7 +163,7 @@ static int xgi_post_sense_outputs(struct xgi_device *xgi)
 	}
 	xgi_cr_update(xgi, XGI_CR38, XGI_CR38_FP_MASK, XGI_CR38_FP_TMDS);
 
-	/* As in XGI's driver: only two pins become inputs, but the whole register is compared. */
+	/* Only GPIO A and B become inputs, but all of CR48 is compared, as in XGI's driver. */
 	cr4a = xgi_cr_read(xgi, XGI_CR4A);
 	xgi_cr_update(xgi, XGI_CR4A, XGI_GPIO_B | XGI_GPIO_A, XGI_GPIO_B | XGI_GPIO_A);
 	gpio = xgi_cr_read(xgi, XGI_CR48);
@@ -233,7 +231,7 @@ static void xgi_post_set_dram_groups(struct xgi_device *xgi, u8 index, u8 select
 /* XGI's driver steps CR85 and CR86 to their values, with a read as "idle" in between. */
 static void xgi_post_step_dram_reg(struct xgi_device *xgi, u8 index, u8 val)
 {
-	static const u8 steps[] = { 0x00, 0x88 };	/* as in XGI's driver */
+	static const u8 steps[] = { 0x00, 0x88 };
 	unsigned int i;
 
 	for (i = 0; i < ARRAY_SIZE(steps); i++) {
@@ -282,7 +280,7 @@ static void xgi_post_start_ddr2(struct xgi_device *xgi)
 	xgi_post_load_ddr2_reg(xgi, XGI_DDR2_EMRS3, 0, XGI_SR16_WITH_EMRS);
 	xgi_post_load_ddr2_reg(xgi, XGI_DDR2_EMRS1, 0, XGI_SR16_WITH_EMRS);
 
-	/* XGI's driver sends this command with its own timing and writes the 0 twice. */
+	/* XGI's driver sends the first MRS with its own timing and writes the 0 twice. */
 	xgi_post_set_ddr2_address(xgi, XGI_DDR2_MRS, mrs | XGI_DDR2_MRS_WRITE_RECOVERY(6));
 	xgi_sr_write(xgi, XGI_SR16, 0x00);
 	fsleep(30);
@@ -325,7 +323,7 @@ static void xgi_post_set_dram_regs(struct xgi_device *xgi)
 
 	xgi_post_write_regs(xgi, xgi_post_dram_regs_2, ARRAY_SIZE(xgi_post_dram_regs_2));
 
-	/* XGI's code leaves 0xc0 here. xgifb wrote 0x80 since its commit 0141bb2ed95d. */
+	/* XGI's code leaves 0xc0 in CR89. xgifb wrote 0x80 since its commit 0141bb2ed95d. */
 	xgi_post_set_dram_groups(xgi, XGI_CR89, XGI_CR89_SELECT_MASK, XGI_CR89_BIT7);
 	xgi_cr_write(xgi, XGI_CR89, XGI_CR89_DEFAULT);
 

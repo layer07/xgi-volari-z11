@@ -43,6 +43,8 @@
 #define XGI_CR17_MAP14			BIT(1)
 #define XGI_CR17_ADDRESS_WRAP		BIT(5)
 
+/* A _DEFAULT is the value that XGI's drivers write, unless its line says otherwise. */
+
 /* Sequencer registers. The names in the comments are from XGI's databook of the Volari Z9M. */
 #define XGI_SR05			0x05	/* extended password/identification */
 #define XGI_SR05_UNLOCK			0x86
@@ -62,7 +64,7 @@
 #define XGI_SR07_DAC_SPEED_MASK		GENMASK(1, 0)	/* 0: fastest, sharpest */
 #define XGI_SR07_GAMMA			BIT(2)	/* pixels pass the 8-bit LUT */
 #define XGI_SR07_DAC_POWER_SAVING	BIT(5)	/* no analog picture if set */
-#define XGI_SR07_DEFAULT		0x18	/* value of XGI's drivers */
+#define XGI_SR07_DEFAULT		0x18
 
 /* Scan-out FIFO thresholds. With automatic detection on, SR08 reads what the chip picked. */
 #define XGI_SR08			0x08	/* CRT threshold I */
@@ -92,7 +94,7 @@
 #define XGI_SR0E			0x0e	/* extended CRT pitch */
 #define XGI_SR0E_PITCH_11_8		GENMASK(3, 0)
 #define XGI_SR0E_SKEW_MASK		GENMASK(7, 5)	/* shifts the analog picture */
-#define XGI_SR0E_SKEW_DEFAULT		3	/* value of XGI's drivers */
+#define XGI_SR0E_SKEW_DEFAULT		3
 #define XGI_SR0F			0x0f	/* CRT misc. control */
 #define XGI_SR0F_LINE_COMPARE_OFF	BIT(3)
 #define XGI_SR0F_BIT6			BIT(6)	/* XGI's drivers clear it */
@@ -143,9 +145,9 @@
 #define XGI_SR21_READ_CACHE		BIT(5)
 #define XGI_SR21_BIT6			BIT(6)	/* XGI's drivers clear it */
 #define XGI_SR21_BIT7			BIT(7)	/* XGI's drivers set it */
-#define XGI_SR21_DEFAULT		0xa3	/* value of XGI's drivers */
+#define XGI_SR21_DEFAULT		0xa3
 #define XGI_SR22			0x22	/* PCI controller timing */
-#define XGI_SR22_DEFAULT		0xfa	/* value of XGI's drivers */
+#define XGI_SR22_DEFAULT		0xfa
 #define XGI_SR23			0x23	/* PCI timer I */
 #define XGI_SR24			0x24	/* PCI timer II */
 #define XGI_SR25			0x25
@@ -245,9 +247,9 @@
 #define XGI_CR82_STEPPING		0x77	/* while CR85 and CR86 are set */
 #define XGI_CR83			0x83
 #define XGI_CR85			0x85
-#define XGI_CR85_DEFAULT		0x88	/* value of XGI's drivers */
+#define XGI_CR85_DEFAULT		0x88
 #define XGI_CR86			0x86
-#define XGI_CR86_DEFAULT		0x88	/* value of XGI's drivers */
+#define XGI_CR86_DEFAULT		0x88
 #define XGI_CR87			0x87
 #define XGI_CR89			0x89	/* terminator type */
 #define XGI_CR89_SELECT_MASK		GENMASK(5, 4)
@@ -256,7 +258,7 @@
 #define XGI_CR8A			0x8a
 #define XGI_CR8B			0x8b
 #define XGI_CR8C			0x8c
-#define XGI_CR8C_DEFAULT		0x87	/* value of XGI's drivers */
+#define XGI_CR8C_DEFAULT		0x87
 #define XGI_CR8F			0x8f
 #define XGI_CR90			0x90
 #define XGI_CR91			0x91

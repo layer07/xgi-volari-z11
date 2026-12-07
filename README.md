@@ -88,7 +88,7 @@ GPL-2.0-only, same as the kernel.
 
 ## Changelog
 
-**SIXTEEN VERSIONS. TWENTY-TWO DAYS. ZERO TAGS.**
+**SEVENTEEN VERSIONS. TWENTY-TWO DAYS. ZERO TAGS.**
 
 The driver was one commit, amended until it worked. This list was dug
 out of the bench diary afterwards. The dates are the days the code ran.
@@ -100,6 +100,20 @@ in the kernel log and always will.
 Newest on top. Click a version to open it.
 
 <details open>
+<summary><b>0.6.4</b> · 2026-12-07 · Comments only, again.</summary>
+
+- Six comments said what the name beside them already says, like "the
+  reference crystal" behind `XGI_PLL_REF_HZ`. They're gone.
+- `xgi_reg.h` had the same note behind seven values. One line says it
+  once now.
+- Eight comments said "it", "this" or "here" before saying what. They
+  name the register or the function now.
+- No code changed. With the comments stripped, every file is the same
+  as before, word for word.
+
+</details>
+
+<details>
 <summary><b>0.6.3</b> · 2026-12-07 · The memory delays xgifb lost.</summary>
 
 - The bring-up sets a fine delay for the memory's strobe and data

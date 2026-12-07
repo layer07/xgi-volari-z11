@@ -128,7 +128,7 @@ struct i2c_adapter *xgi_ddc_create(struct xgi_device *xgi)
 		return ERR_PTR(ret);
 	}
 
-	/* Not drmm: the bus has to go at unbind, before the registers are unmapped. */
+	/* Unbind unmaps the registers, so the bus goes then. drmm would wait for the last fd. */
 	ret = devm_add_action_or_reset(dev->dev, xgi_ddc_release, ddc);
 	if (ret)
 		return ERR_PTR(ret);

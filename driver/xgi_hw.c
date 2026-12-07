@@ -21,7 +21,7 @@
  */
 
 /* From the Volari Z9M's databook: f = ref * numerator / denominator * divider / post scaler */
-#define XGI_PLL_REF_HZ		14318180	/* the reference crystal */
+#define XGI_PLL_REF_HZ		14318180
 #define XGI_PLL_REF_KHZ		(XGI_PLL_REF_HZ / 1000)
 #define XGI_PLL_M_MIN		22		/* m and n as in XGI's clock table */
 #define XGI_PLL_M_MAX		127
@@ -173,7 +173,7 @@ static void xgi_hw_set_timings(struct xgi_device *xgi, const struct drm_display_
 
 	xgi_cr_update(xgi, VGA_CRTC_V_SYNC_END, VGA_CR11_LOCK_CR0_CR7, 0);
 
-	/* This CRTC starts the hsync pulse one character later than the SiS 315's: hrs - 1. */
+	/* The Z11's CRTC starts the hsync pulse one character later than the SiS 315's: hrs - 1. */
 	xgi_cr_write(xgi, VGA_CRTC_H_TOTAL, ht);
 	xgi_cr_write(xgi, VGA_CRTC_H_DISP, hde);
 	xgi_cr_write(xgi, VGA_CRTC_H_BLANK_START, hbs);
@@ -274,7 +274,6 @@ void xgi_hw_set_mode(struct xgi_device *xgi, const struct drm_display_mode *mode
 
 	xgi_hw_set_timings(xgi, mode);
 
-	/* Pixel clock, from the synthesizer */
 	xgi_sr_update(xgi, XGI_SR31, XGI_SR31_DCLK_SOURCE_MASK, 0);
 	xgi_sr_write(xgi, XGI_SR2B, pll->sr2b);
 	xgi_sr_write(xgi, XGI_SR2C, pll->sr2c);
@@ -283,7 +282,6 @@ void xgi_hw_set_mode(struct xgi_device *xgi, const struct drm_display_mode *mode
 
 	xgi_hw_set_fp_regs(xgi);
 
-	/* Thresholds of the scan-out FIFO */
 	xgi_sr_update(xgi, XGI_SR3D, XGI_SR3D_AUTO_THRESHOLD, 0);
 	xgi_sr_write(xgi, XGI_SR08, XGI_SR08_THRESHOLD_DEFAULT);
 	xgi_sr_update(xgi, XGI_SR09, XGI_SR09_THRESHOLD_MASK, XGI_SR09_THRESHOLD_DEFAULT);
@@ -291,7 +289,7 @@ void xgi_hw_set_mode(struct xgi_device *xgi, const struct drm_display_mode *mode
 
 	xgi_cr_write(xgi, XGI_CR19, 0x00);
 
-	/* The line compare has 10 bits. Without this, the scan-out restarts at line 1024. */
+	/* The line compare has 10 bits. If it stays on, the scan-out restarts at line 1024. */
 	xgi_sr_update(xgi, XGI_SR0F, XGI_SR0F_BIT6 | XGI_SR0F_LINE_COMPARE_OFF,
 		      XGI_SR0F_LINE_COMPARE_OFF);
 

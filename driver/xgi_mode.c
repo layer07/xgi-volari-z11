@@ -491,7 +491,7 @@ static int xgi_connector_helper_detect_ctx(struct drm_connector *connector,
 
 	drm_dev_exit(idx);
 
-	/* The modes depend on it, so make user space probe again. */
+	/* The modes depend on what DDC found, so make user space probe again. */
 	if (status != xgi->physical_status)
 		++connector->epoch_counter;
 	xgi->physical_status = status;

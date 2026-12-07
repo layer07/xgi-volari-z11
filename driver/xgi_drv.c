@@ -236,7 +236,7 @@ static int xgi_pm_resume(struct device *dev)
 	hw_ret = xgi_hw_init(xgi);
 	mutex_unlock(&xgi->modeset_lock);
 
-	/* Resume even if that failed, or the clients and the polling stay suspended. */
+	/* Resume even if xgi_hw_init() failed, or the clients and the polling stay suspended. */
 	ret = drm_mode_config_helper_resume(drm);
 
 	return hw_ret ? hw_ret : ret;
