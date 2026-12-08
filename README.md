@@ -88,7 +88,7 @@ GPL-2.0-only, same as the kernel.
 
 ## Changelog
 
-**SEVENTEEN VERSIONS. TWENTY-TWO DAYS. ZERO TAGS.**
+**EIGHTEEN VERSIONS. TWENTY-THREE DAYS. ZERO TAGS.**
 
 The driver was one commit, amended until it worked. This list was dug
 out of the bench diary afterwards. The dates are the days the code ran.
@@ -100,6 +100,36 @@ in the kernel log and always will.
 Newest on top. Click a version to open it.
 
 <details open>
+<summary><b>0.6.5</b> · 2026-12-08 · One bug, and two things a reviewer asked another driver for.</summary>
+
+- A bug. The driver copies only the changed part of the screen into the
+  video memory, except after a change of format or pitch, when it has
+  to copy everything once. The flag for "everything" was set and never
+  cleared, because the DRM core copies it into every later state. So
+  after the first mode or format change, every small update copied
+  the whole screen. It's assigned on every check now. Measured on the
+  box: after a change of format the old code rewrote 24 of 24 rows
+  that nobody had touched, the new code 0.
+- The mode is adjusted in the CRTC's `mode_fixup` callback now, and
+  `atomic_check` only works out the PLL values. Same result, other
+  place.
+- The vblank timer is gone. The chip has no interrupt on this board,
+  so the timer was a stand-in. The driver has no vblank support now,
+  like ast. A flip gets its event when the copy is done.
+- Both came from a review of another new driver on the list. Better
+  to do them before being asked.
+- The `T:` line is out of the MAINTAINERS entry. It named a tree I
+  can't commit to.
+- Tested: all 19 modes leave the same values in the chip's registers
+  as before. Console, X.org, Weston, resume after a bus reset, PCI
+  remove and rescan, lockdep and kmemleak silent. IGT: 174 pass, 290
+  skip, 108 fail. The numbers moved because every test that waits
+  for a vblank now skips or fails with "Operation not supported".
+  The other 473 results are the same as before.
+
+</details>
+
+<details>
 <summary><b>0.6.4</b> · 2026-12-07 · Comments only, again.</summary>
 
 - Twelve comments said what the name beside them already says, like

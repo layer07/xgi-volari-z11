@@ -27,8 +27,6 @@
 #include <drm/drm_print.h>
 #include <drm/drm_probe_helper.h>
 #include <drm/drm_rect.h>
-#include <drm/drm_vblank.h>
-#include <drm/drm_vblank_helper.h>
 
 #include "xgi_drv.h"
 
@@ -86,8 +84,8 @@ static int xgi_primary_plane_helper_atomic_check(struct drm_plane *plane,
 
 	/* In another format or pitch, all of the video memory has to be written again. */
 	old_fb = old_plane_state->fb;
-	if (old_fb && (fb->format != old_fb->format || fb->pitches[0] != old_fb->pitches[0]))
-		new_plane_state->ignore_damage_clips = true;
+	new_plane_state->ignore_damage_clips = old_fb && (fb->format != old_fb->format ||
+							  fb->pitches[0] != old_fb->pitches[0]);
 
 	/* The video memory holds a copy of the visible part of the framebuffer. */
 	xgi_primary_plane_get_visible_src(new_plane_state, &src_clip);
@@ -225,10 +223,10 @@ static unsigned int xgi_round_to_char(unsigned int pixels)
 	return DIV_ROUND_CLOSEST(pixels, XGI_CHAR_WIDTH) * XGI_CHAR_WIDTH;
 }
 
-static enum drm_mode_status xgi_crtc_adjust_mode(struct drm_display_mode *mode,
-						 struct xgi_pll *pll)
+static enum drm_mode_status xgi_crtc_adjust_mode(struct drm_display_mode *mode)
 {
 	unsigned int htotal = mode->htotal;
+	struct xgi_pll pll;
 
 	if (mode->flags & DRM_MODE_FLAG_INTERLACE)
 		return MODE_NO_INTERLACE;
@@ -268,9 +266,9 @@ static enum drm_mode_status xgi_crtc_adjust_mode(struct drm_display_mode *mode,
 		return MODE_VSYNC_WIDE;
 
 	/* Scale the clock with the total, so that the mode keeps its line rate. */
-	if (xgi_pll_compute(DIV_ROUND_CLOSEST(mode->clock * mode->htotal, htotal), pll))
+	if (xgi_pll_compute(DIV_ROUND_CLOSEST(mode->clock * mode->htotal, htotal), &pll))
 		return MODE_NOCLOCK;
-	mode->clock = pll->clock_khz;
+	mode->clock = pll.clock_khz;
 
 	return MODE_OK;
 }
@@ -279,11 +277,20 @@ static enum drm_mode_status
 xgi_crtc_helper_mode_valid(struct drm_crtc *crtc, const struct drm_display_mode *mode)
 {
 	struct drm_display_mode adjusted_mode;
-	struct xgi_pll pll;
 
 	drm_mode_init(&adjusted_mode, mode);
 
-	return xgi_crtc_adjust_mode(&adjusted_mode, &pll);
+	return xgi_crtc_adjust_mode(&adjusted_mode);
+}
+
+static bool xgi_crtc_helper_mode_fixup(struct drm_crtc *crtc, const struct drm_display_mode *mode,
+				       struct drm_display_mode *adjusted_mode)
+{
+	if (xgi_crtc_adjust_mode(adjusted_mode) != MODE_OK)
+		return false;
+	drm_mode_set_crtcinfo(adjusted_mode, 0);
+
+	return true;
 }
 
 static void xgi_crtc_helper_mode_set_nofb(struct drm_crtc *crtc)
@@ -322,14 +329,10 @@ static int xgi_crtc_helper_atomic_check(struct drm_crtc *crtc, struct drm_atomic
 	if (ret)
 		return ret;
 
-	if (drm_atomic_crtc_needs_modeset(crtc_state)) {
-		struct drm_display_mode *adjusted_mode = &crtc_state->adjusted_mode;
-
-		drm_mode_copy(adjusted_mode, &crtc_state->mode);
-		if (xgi_crtc_adjust_mode(adjusted_mode, &xgi_crtc_state->pll) != MODE_OK)
-			return -EINVAL;
-		drm_mode_set_crtcinfo(adjusted_mode, 0);
-	}
+	/* xgi_crtc_helper_mode_fixup() set a clock that the PLL can make. */
+	if (drm_atomic_crtc_needs_modeset(crtc_state) &&
+	    xgi_pll_compute(crtc_state->adjusted_mode.clock, &xgi_crtc_state->pll))
+		return -EINVAL;
 
 	return 0;
 }
@@ -344,8 +347,6 @@ static void xgi_crtc_helper_atomic_flush(struct drm_crtc *crtc, struct drm_atomi
 		xgi_crtc_load_lut(crtc, crtc_state);
 		drm_dev_exit(idx);
 	}
-
-	drm_crtc_vblank_atomic_flush(crtc, state);
 }
 
 static void xgi_crtc_helper_atomic_enable(struct drm_crtc *crtc, struct drm_atomic_commit *state)
@@ -361,16 +362,12 @@ static void xgi_crtc_helper_atomic_enable(struct drm_crtc *crtc, struct drm_atom
 		xgi_hw_enable_display(xgi, true);
 		drm_dev_exit(idx);
 	}
-
-	drm_crtc_vblank_on(crtc);
 }
 
 static void xgi_crtc_helper_atomic_disable(struct drm_crtc *crtc, struct drm_atomic_commit *state)
 {
 	struct xgi_device *xgi = to_xgi_device(crtc->dev);
 	int idx;
-
-	drm_crtc_vblank_off(crtc);
 
 	if (drm_dev_enter(crtc->dev, &idx)) {
 		xgi_hw_enable_display(xgi, false);
@@ -380,6 +377,7 @@ static void xgi_crtc_helper_atomic_disable(struct drm_crtc *crtc, struct drm_ato
 
 static const struct drm_crtc_helper_funcs xgi_crtc_helper_funcs = {
 	.mode_valid = xgi_crtc_helper_mode_valid,
+	.mode_fixup = xgi_crtc_helper_mode_fixup,
 	.mode_set_nofb = xgi_crtc_helper_mode_set_nofb,
 	.atomic_check = xgi_crtc_helper_atomic_check,
 	.atomic_flush = xgi_crtc_helper_atomic_flush,
@@ -434,7 +432,6 @@ static const struct drm_crtc_funcs xgi_crtc_funcs = {
 	.atomic_create_state = xgi_crtc_create_state,
 	.atomic_duplicate_state = xgi_crtc_atomic_duplicate_state,
 	.atomic_destroy_state = xgi_crtc_atomic_destroy_state,
-	DRM_CRTC_VBLANK_TIMER_FUNCS,
 };
 
 /*
@@ -622,10 +619,6 @@ int xgi_mode_config_init(struct xgi_device *xgi)
 	xgi->physical_status = connector->status;
 
 	ret = drm_connector_attach_encoder(connector, encoder);
-	if (ret)
-		return ret;
-
-	ret = drm_vblank_init(dev, 1);
 	if (ret)
 		return ret;
 
